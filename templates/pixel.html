@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Пиксельная студия{% endblock %}
+{% block content %}
+<a class="studio-back" href="{{ url_for('startseite', view='projects') }}">Мастерская проектов</a>
+<header class="pixel-header"><h1 class="page-title studio-title">Пиксельная студия</h1><p>Нарисуй обложку из 16 × 16 пикселей. Её можно скачать или добавить в проект.</p></header>
+<noscript><p>Для рисования включи JavaScript. <a href="{{ url_for('new_project', starter='art') }}">Создать проект с готовым изображением</a></p></noscript>
+<div class="pixel-studio" id="pixel-studio" hidden>
+    <div class="drawing-board">
+        <div class="canvas-frame">
+            <canvas id="pixel-canvas" width="16" height="16" tabindex="0" aria-label="Холст 16 на 16" aria-describedby="pixel-help"></canvas>
+            <span class="pixel-cursor" id="pixel-cursor" aria-hidden="true"></span>
+        </div>
+        <p id="pixel-help">Рисуй мышью или пальцем. На клавиатуре перемещайся стрелками и нажимай пробел, чтобы закрасить пиксель.</p>
+    </div>
+    <div class="panel pixel-controls">
+        <fieldset><legend>Палитра</legend><div id="palette" class="pixel-palette"></div></fieldset>
+        <label class="mirror"><input type="checkbox" id="mirror"> Рисовать зеркально</label>
+        <label class="mirror"><input type="checkbox" id="pixel-grid"> Показать сетку</label>
+        <div class="studio-actions"><button class="button secondary" id="undo" type="button">Отменить</button><button class="button secondary" id="redo" type="button">Повторить</button></div>
+        <fieldset class="canvas-presets"><legend>Начать с эскиза</legend>
+            <div class="studio-actions"><button type="button" data-sketch="sun">Закат</button><button type="button" data-sketch="space">Космос</button><button type="button" data-sketch="blank">Чистый лист</button></div>
+        </fieldset>
+        <div class="pixel-exports">
+            <button class="button" id="use-cover" type="button" data-url="{{ url_for('new_project', starter='pixel') }}">Взять обложку в проект</button>
+            <button class="button secondary" id="download-pixel" type="button">Скачать PNG · 512 × 512</button>
+        </div>
+        <p id="pixel-status" role="status"></p>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='pixel_sketch.js') }}" defer></script>
+<script src="{{ url_for('static', filename='pixel.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,48 @@
+{% macro skill_link(skill, query='', icon='', view=none) -%}
+<a class="skill-link" href="{{ url_for('startseite', skill=skill, q=query or none, view=view, _anchor='catalog') }}">{% if icon %}<span aria-hidden="true">{{ icon }}</span> {% endif %}{{ skill }}</a>
+{%- endmacro %}
+
+{% macro subscription_button(portfolio, following, source='profile') %}
+<form class="follow" action="{{ url_for('subscribe', uuid=portfolio.uuid) }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="source" value="{{ source }}">
+    <button class="button{% if following %} secondary{% endif %}" name="action" value="{{ 'unfollow' if following else 'follow' }}">
+        {{ 'Отписаться' if following else 'Подписаться' }}
+    </button>
+</form>
+{% endmacro %}
+
+{% macro project_art(project, lazy=true) %}
+{% if project.has_image %}
+<img class="project-art project-photo" src="{{ url_for('project_image', project_id=project.id) }}" alt="" {% if lazy %}loading="lazy"{% endif %}>
+{% else %}<div class="project-art art art-{{ project.cover }}" aria-hidden="true"><span class="art-initial">{{ project.title[:1]|upper }}</span></div>{% endif %}
+{% endmacro %}
+
+{% macro project_card(project, query='') %}
+<article class="work-card">
+    <a class="work-cover" tabindex="-1" aria-hidden="true" href="{{ url_for('project_detail', project_id=project.id) }}">{{ project_art(project) }}</a>
+    <div class="work-body">
+        <div class="work-meta"><span class="stage stage-{{ project.stage }}">{{ stages[project.stage] }}</span>
+            {% if project.published_at %}<time datetime="{{ project.published_at[:10] }}">{{ project.published_at[8:10] }}.{{ project.published_at[5:7] }}.{{ project.published_at[:4] }}</time>{% else %}<span>Черновик</span>{% endif %}
+        </div>
+        <h3><a href="{{ url_for('project_detail', project_id=project.id) }}">{{ project.title }}</a></h3>
+        <a class="work-author" href="{{ url_for('view_portfolio', uuid=project.portfolio_uuid) }}">{{ project.author }}</a>
+        {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+        {% if project.skills %}<ul class="skills">{% for tag in split_skills(project.skills) %}<li>{{ skill_link(tag, query, view='projects') }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+</article>
+{% endmacro %}
+
+{% macro portfolio_card(portfolio, skills, query='', library_action='') %}
+<article class="card">
+    <div class="art art-{{ portfolio.cover }}" aria-hidden="true"></div>
+    <div class="card-body">
+        <img class="avatar" src="{{ url_for('static', filename=portfolio.avatar or 'placeholder.png') }}" alt="" width="68" height="68">
+        <h3><a class="card-link" href="{{ url_for('view_portfolio', uuid=portfolio.uuid) }}">{{ portfolio.name }}</a></h3>
+        {% if portfolio.bio %}<p>{{ portfolio.bio }}</p>{% endif %}
+        {% if skills %}<ul class="skills" aria-label="Навыки">{% for skill in skills %}<li>{{ skill_link(skill, query) }}</li>{% endfor %}</ul>{% endif %}
+        {% if library_action == 'unfollow' %}{{ subscription_button(portfolio, true, 'library') }}
+        {% elif library_action == 'edit' %}<a class="card-action" href="{{ url_for('edit_portfolio', uuid=portfolio.uuid) }}">Редактировать</a>{% endif %}
+    </div>
+</article>
+{% endmacro %}

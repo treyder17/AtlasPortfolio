@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "components.html" import project_art %}
+{% block title %}{{ 'Мастерская проектов' if project_mode else 'Атлас портфолио' }}{% endblock %}
+{% block content %}
+{% if project_mode %}
+<section class="intro studio-intro">
+    <div><h1>Мастерская<br><em>проектов.</em></h1>
+        <p>Посмотри, что делают другие, или выбери шаблон для своей работы.</p>
+        <a class="pixel-entry" href="{{ url_for('pixel_studio') }}"><span class="pixel-icon" aria-hidden="true">▦</span> Нарисовать пиксельную обложку</a></div>
+    <div class="prints" role="group" aria-label="Шаблоны проектов">
+        {% for key in ['art', 'music', 'code'] %}{% set label, cover, skill, prompt = starters[key] %}
+        <a class="print print-{{ cover }}" href="{{ url_for('new_project', starter=key) }}" aria-label="Создать проект · {{ label }}">
+            <span class="art art-{{ cover }}" aria-hidden="true"></span><span class="caption">{{ label }} <span aria-hidden="true">＋</span></span>
+        </a>{% endfor %}
+    </div>
+</section>
+{% else %}
+<section class="intro">
+    <div>
+        <h1>Атлас<br><em>портфолио.</em></h1>
+        <p>Найди людей по интересам, открой их проекты или выбери обложку для своего портфолио.</p>
+        <a class="pixel-entry" href="{{ url_for('startseite', view='projects') }}">Открыть мастерскую проектов</a>
+    </div>
+    <div class="prints" role="group" aria-label="Создать портфолио с выбранной обложкой">
+        {% for key in ['wave', 'mosaic', 'orbit'] %}
+        <a class="print print-{{ key }}" href="{{ url_for('portfolio_form', cover=key) }}" aria-label="Создать портфолио с обложкой «{{ covers[key] }}»">
+            <span class="art art-{{ key }}" aria-hidden="true"></span>
+            <span class="caption">{{ covers[key] }} <span aria-hidden="true">＋</span></span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+<section aria-labelledby="catalog" class="catalog">
+    <header class="section-head atlas-bar">
+        <h2 id="catalog">{{ 'Все проекты' if project_mode else 'Все портфолио' }} <span class="count" id="result-count" aria-live="polite" aria-atomic="true">{{ results|length }}</span></h2>
+        <nav class="switcher" aria-label="Искать в атласе">
+            <a data-mode="people" href="{{ url_for('startseite', q=query or none, skill=skill_filter or none, _anchor='catalog') }}"{% if not project_mode %} aria-current="page"{% endif %}>Люди</a>
+            <a data-mode="projects" href="{{ url_for('startseite', view='projects', q=query or none, skill=skill_filter or none, _anchor='catalog') }}"{% if project_mode %} aria-current="page"{% endif %}>Проекты</a>
+        </nav>
+    </header>
+    <form class="filters" method="get" action="{{ url_for('startseite') }}#catalog" role="search">
+        {% if project_mode %}<input type="hidden" name="view" value="projects">{% endif %}
+        <label class="search"><span class="magnifier" aria-hidden="true"></span>
+            <input aria-label="Поиск по атласу" type="search" name="q" value="{{ query }}" placeholder="{{ 'Название, автор или навык' if project_mode else 'Имя, описание или навык' }}">
+        </label>
+        <label class="select"><select name="skill" aria-label="Фильтр по навыку">
+            <option value="">Все навыки</option>
+            {% for option in skill_options %}<option value="{{ option }}"{% if option.casefold() == skill_filter.casefold() %} selected{% endif %}>{{ option }}</option>{% endfor %}
+        </select></label>
+        <button class="button" type="submit">Найти</button>
+        <a class="reset" href="{{ url_for('startseite', view='projects' if project_mode else none, _anchor='catalog') }}"{% if not query and not skill_filter %} hidden{% endif %}>Сбросить</a>
+    </form>
+    {% include "catalog_results.html" %}
+</section>
+{% if not project_mode %}
+<section class="discovery">
+    {% if latest %}
+    <a href="{{ url_for('project_detail', project_id=latest.id) }}" class="discovery-card">
+        <div class="discovery-image">{{ project_art(latest) }}</div>
+        <div class="discovery-copy"><span>Новый проект в атласе</span><h2>{{ latest.title }}</h2><p>{{ latest.author }}</p></div>
+    </a>
+    {% endif %}
+    <a href="{{ url_for('pixel_studio') }}" class="discovery-card pixel-feature">
+        <div class="discovery-image"><canvas data-pixel-sketch="sun" width="16" height="16" aria-hidden="true"></canvas></div>
+        <div class="discovery-copy"><h2>Пиксельная студия</h2><p>Нарисуй собственную обложку и забери её в проект.</p><strong>Начать рисовать</strong></div>
+    </a>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='catalog.js') }}" defer></script>
+{% if not project_mode %}<script src="{{ url_for('static', filename='pixel_sketch.js') }}" defer></script>{% endif %}{% endblock %}

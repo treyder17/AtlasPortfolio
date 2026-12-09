@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "components.html" import project_art, project_card, skill_link %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<article class="work-page">
+    <a class="studio-back" href="{{ url_for('startseite', view='projects', _anchor='catalog') if project.published_at else url_for('library', tab='studio') }}">{{ 'Все проекты' if project.published_at else 'Мои черновики' }}</a>
+    <div class="work-spread">
+        <div class="work-figure">{{ project_art(project, false) }}</div>
+        <header class="work-heading">
+            <div class="work-meta"><span class="stage stage-{{ project.stage }}">{{ stages[project.stage] }}</span>
+                {% if project.published_at %}<time datetime="{{ project.published_at[:10] }}">{{ project.published_at[8:10] }}.{{ project.published_at[5:7] }}.{{ project.published_at[:4] }}</time>{% else %}<span>Личный черновик</span>{% endif %}
+            </div>
+            <h1>{{ project.title }}</h1>
+            <a class="work-author" href="{{ url_for('view_portfolio', uuid=project.portfolio_uuid) }}">{{ project.author }}</a>
+            {% if project.skills %}<ul class="skills" aria-label="Навыки">{% for tag in split_skills(project.skills) %}<li>{{ skill_link(tag, view='projects') }}</li>{% endfor %}</ul>{% endif %}
+            <div class="studio-actions">
+                {% if project.link %}<a class="button" href="{{ project.link }}" rel="ugc nofollow noreferrer">Открыть работу</a>{% endif %}
+                {% if project.published_at %}
+                    {% if g.account %}<form action="{{ url_for('bookmark_project', project_id=project.id) }}" method="post">
+                        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                        <button class="button secondary" name="action" value="{{ 'remove' if saved else 'save' }}">{{ 'Убрать из закладок' if saved else 'В закладки' }}</button>
+                    </form>{% else %}<a class="button secondary" href="{{ url_for('login_page', project=project.id) }}">Войти и сохранить</a>{% endif %}
+                    <button class="text-button" id="share-project" type="button" hidden>Копировать ссылку</button>
+                {% endif %}
+            </div>
+            <p class="share-status" role="status" id="share-status"></p>
+        </header>
+    </div>
+    {% if project.description %}<section class="work-story"><h2>О проекте</h2><p>{{ project.description }}</p></section>{% endif %}
+    {% if g.account and project.owner_id == g.account.id %}
+    <div class="manage-work"><a class="button secondary" href="{{ url_for('edit_project', project_id=project.id) }}">Редактировать проект</a>
+        <details><summary>Удалить проект</summary>
+            <p>Проект, обложка и закладки на него будут удалены.</p>
+            <form method="post" action="{{ url_for('delete_project', project_id=project.id) }}">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="button secondary">Удалить окончательно</button>
+            </form>
+        </details></div>
+    {% endif %}
+</article>
+{% if related %}<section class="library-section"><h2>Проекты с похожими навыками</h2>
+    <div class="portfolio-list">{% for item in related %}{{ project_card(item) }}{% endfor %}</div>
+</section>{% endif %}
+{% endblock %}
+{% block scripts %}{% if project.published_at %}<script src="{{ url_for('static', filename='share.js') }}" defer></script>{% endif %}{% endblock %}

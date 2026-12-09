@@ -1,0 +1,12 @@
+{% from "components.html" import portfolio_card, project_card %}
+<div id="catalog-results" class="portfolio-list" data-count="{{ results|length }}">
+    {% for item in results %}
+        {% if project_mode %}{{ project_card(item, query) }}{% else %}{{ portfolio_card(item, item.skill_list, query) }}{% endif %}
+    {% else %}
+    <div class="empty">
+        {% if query or skill_filter %}<h3>Совпадений нет</h3><p>Попробуй другой запрос или выбери другой навык.</p>
+        {% elif project_mode %}<h3>Какой проект покажешь первым?</h3><p>Добавь иллюстрацию, игру, трек или другую свою работу.</p><a href="{{ url_for('new_project') }}">Добавить проект</a>
+        {% else %}<h3>Стань первым в атласе</h3><a href="{{ url_for('portfolio_form') }}">Создать портфолио</a>{% endif %}
+    </div>
+    {% endfor %}
+</div>

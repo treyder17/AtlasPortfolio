@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Атлас портфолио{% endblock %} · BIO</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style-dark.css') }}" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}">
+</head>
+<body>
+    <header class="masthead">
+        <nav class="shell nav" aria-label="Основная навигация">
+            <a class="brand" href="{{ url_for('startseite') }}" aria-label="BIO · Все портфолио">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>BIO
+            </a>
+            <a class="nav-link" href="{{ url_for('startseite') }}">Атлас</a>
+            <a class="nav-link" href="{{ url_for('startseite', view='projects') }}">Проекты</a>
+            <a class="account-link" href="{{ url_for('library') if g.account else url_for('login_page') }}">{{ 'Моя коллекция' if g.account else 'Войти' }}</a>
+            <a class="button" href="{{ url_for('portfolio_form') }}"><span aria-hidden="true">＋</span> Создать портфолио</a>
+        </nav>
+    </header>
+    <main class="shell">{% block content %}{% endblock %}</main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

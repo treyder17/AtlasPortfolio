@@ -1,0 +1,12 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+/static/uploads/
+/GitHub-Upload/

@@ -1,0 +1,13 @@
+:root {
+    color-scheme: dark;
+    --page: #12201c;
+    --surface: #1c2d27;
+    --ink: #eff6ec;
+    --muted: #bacbc0;
+    --line: #41564c;
+    --accent: #b0e8a3;
+    --tag: #30463a;
+    --button: #b0e8a3;
+    --button-text: #15281b;
+    --focus: #ffaf88;
+}
