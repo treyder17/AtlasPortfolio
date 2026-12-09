@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Регистрация' if registering else 'Вход' }}{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <h1 class="page-title">{{ 'Создать аккаунт' if registering else 'Войти в BIO' }}</h1>
+    <p class="auth-intro">{{ 'Выбери псевдоним, чтобы подписываться на портфолио и редактировать свои.' if registering else 'Войди, чтобы открыть свои подписки и портфолио.' }}</p>
+    <form class="panel fields" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <label for="username">Имя пользователя</label>
+        <input name="username" id="username" autocomplete="username" autocapitalize="none" value="{{ username }}" maxlength="32" required>
+        <label for="password">Пароль{% if registering %} <span>(от 10 символов)</span>{% endif %}</label>
+        <input type="password" name="password" id="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}" {% if registering %}minlength="10"{% endif %} maxlength="128" required>
+        <button class="button">{{ 'Создать аккаунт' if registering else 'Войти' }}</button>
+    </form>
+    {% if registering %}<p>Уже есть аккаунт? <a href="{{ url_for('login_page', portfolio=target, cover=cover, project=project_target, compose=compose, starter=starter) }}">Войти</a></p>
+    {% else %}<p>Впервые здесь? <a href="{{ url_for('register_page', portfolio=target, cover=cover, project=project_target, compose=compose, starter=starter) }}">Создать аккаунт</a></p>{% endif %}
+</div>
+{% endblock %}

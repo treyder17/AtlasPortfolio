@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактировать проект' if project else 'Новый проект' }}{% endblock %}
+{% block content %}
+<a class="back studio-back" href="{{ url_for('library', tab='studio') }}">Моя мастерская</a>
+<h1 class="page-title studio-title">{{ 'Редактировать проект' if project else 'Новый проект' }}</h1>
+{% if not portfolios %}
+<div class="empty"><h2>В каком портфолио будет проект?</h2>
+    <p>Создай своё портфолио. Затем откроется редактор проекта.</p>
+    <a class="button" href="{{ url_for('portfolio_form', compose='1', starter=starter) }}">Создать портфолио</a>
+</div>
+{% else %}
+<div class="editor project-editor">
+    <form class="panel fields" id="work-form" method="post" enctype="multipart/form-data"{% if starter == 'pixel' and not project %} data-pixel-import{% endif %}>
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        {% if not project %}
+        <label for="portfolio_id">Портфолио</label>
+        <div class="select"><select id="portfolio_id" name="portfolio_id" required>
+            {% for p in portfolios %}<option value="{{ p.id }}" data-cover="{{ p.cover }}" {% if p.id == values.get('portfolio_id')|int %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+        </select></div>
+        {% endif %}
+        <label for="title">Название проекта</label><input name="title" id="title" maxlength="100" required value="{{ values.get('title', '') }}">
+        <label for="description">О проекте</label>
+        <textarea id="description" name="description" maxlength="4000" rows="5" placeholder="{{ prompt or 'Расскажи, что ты сделал и как это работает.' }}">{{ values.get('description', '') }}</textarea>
+        <label for="image">Обложка <span>(до 4 МБ)</span></label>
+        <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+        {% if starter == 'pixel' and not project %}<p id="pixel-import-status" role="status"></p>{% endif %}
+        {% if project and project.has_image %}<label class="check"><input type="checkbox" name="remove_image" value="1"{% if values.get('remove_image') %} checked{% endif %}> Убрать текущее изображение</label>{% endif %}
+        <label for="stage">Статус</label>
+        <div class="select"><select name="stage" id="stage">{% for key, label in stages.items() %}<option value="{{ key }}"{% if values.get('stage') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <label for="skills">Навыки через запятую</label>
+        <input name="skills" id="skills" maxlength="300" value="{{ values.get('skills', '') }}">
+        <label for="link">Ссылка на работу <span>(по желанию)</span></label>
+        <input type="url" id="link" name="link" maxlength="2048" placeholder="https://" value="{{ values.get('link', '') }}">
+        <div class="studio-actions">
+            {% if project and project.published_at %}<button class="button" name="intent" value="publish">Сохранить изменения</button>
+            {% else %}<button class="button" name="intent" value="draft">Сохранить черновик</button>
+            <button class="button secondary" name="intent" value="publish">Опубликовать</button>{% endif %}
+        </div>
+    </form>
+    <aside id="work-preview" class="preview" hidden>
+        <h2>Предпросмотр</h2>
+        <article class="work-card">
+            <div class="project-art art art-{{ project.cover if project else 'orbit' }}" id="sample-art"><span class="art-initial" id="sample-initial"></span></div>
+            <img class="project-art project-photo" id="sample-image" alt="" {% if project and project.has_image %}data-existing="{{ url_for('project_image', project_id=project.id) }}"{% endif %} hidden>
+            <div class="work-body">
+                <div class="work-meta"><span id="sample-stage" class="stage"></span></div>
+                <h3 id="sample-title"></h3><span class="work-author" id="sample-author">{{ project.author if project else '' }}</span>
+                <p id="sample-description"></p><ul class="skills" id="sample-tags"></ul>
+            </div>
+        </article>
+    </aside>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if portfolios %}<script src="{{ url_for('static', filename='project_editor.js') }}" defer></script>{% endif %}{% endblock %}

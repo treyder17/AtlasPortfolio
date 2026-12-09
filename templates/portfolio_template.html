@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "components.html" import skill_link, subscription_button, project_card %}
+{% block title %}{{ portfolio.name }} · Портфолио{% endblock %}
+{% block content %}
+<div class="profile">
+    <a class="back" href="{{ url_for('startseite') }}#catalog">Все портфолио</a>
+    <header class="card">
+        <div class="art art-{{ portfolio.cover }}" aria-hidden="true"></div>
+        <div class="card-body">
+            <img class="avatar" src="{{ url_for('static', filename=portfolio.avatar or 'placeholder.png') }}" alt="" width="96" height="96">
+            <h1>{{ portfolio.name }}</h1>
+            {% if portfolio.bio %}<p>{{ portfolio.bio }}</p>{% endif %}
+            {% if telegram_url %}<p><a href="{{ telegram_url }}">Telegram</a></p>
+            {% elif portfolio.telegram %}<p>Telegram · {{ portfolio.telegram }}</p>{% endif %}
+            {% if g.account and g.account.id == portfolio.owner_id %}<a class="button secondary profile-action" href="{{ url_for('edit_portfolio', uuid=portfolio.uuid) }}">Редактировать портфолио</a>
+            {% elif g.account %}{{ subscription_button(portfolio, following) }}
+            {% else %}<a class="button profile-action" href="{{ url_for('login_page', portfolio=portfolio.uuid) }}">Войти и подписаться</a>{% endif %}
+        </div>
+    </header>
+    {% set own = g.account and g.account.id == portfolio.owner_id %}
+    {% if showcase or own %}
+    <section><header class="atlas-bar"><h2>Проекты <span class="count">{{ showcase|length }}</span></h2>
+        {% if own %}<a class="button" href="{{ url_for('new_project', portfolio=portfolio.uuid) }}">Добавить проект</a>{% endif %}
+    </header>
+        {% if showcase %}<div class="portfolio-list showcase">{% for item in showcase %}{{ project_card(item) }}{% endfor %}</div>
+        {% else %}<p class="shelf-hint">Здесь появятся опубликованные работы. Черновики хранятся в твоей мастерской.</p>{% endif %}
+    </section>{% endif %}
+    {% if skills %}
+    <section><h2>Навыки</h2><ul class="skills">{% for skill in skills %}<li>{{ skill_link(skill) }}</li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if tool_icons %}
+    <section><h2>Инструменты</h2><ul class="skills">{% for name, icon in tool_icons.items() %}<li>{{ skill_link(name, icon=icon) }}</li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if portfolio.github %}
+    <section><h2>Проекты на GitHub</h2>
+        {% if projects is none %}<p>Не удалось загрузить проекты с GitHub.</p>
+        {% elif projects %}<ul class="project-list">{% for project in projects %}<li class="panel"><h3><a href="{{ project.link }}">{{ project.title }}</a></h3><p>{{ project.description }}</p></li>{% endfor %}</ul>
+        {% else %}<p>Публичных проектов пока нет.</p>{% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
